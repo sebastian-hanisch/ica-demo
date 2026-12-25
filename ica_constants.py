@@ -78,7 +78,7 @@ PRESET_HELP = {
     "Zwei Rhythmus-Quellen": "Zwei sinusförmige Hintergrundrhythmen kommen dazu (sechs Quellen, sechs Elektroden). Sinusquellen sind sub-Gauß'sch (Kurtosis -1,5, Neuronen +35 bis +99) - ICA trennt beide Arten; "
                              "das Rhythmus-Paar erreicht in jedem Datensatz einen Signal-zu-Interferenz-Wert um 8 dB.",
     "Zwei Gauß-Quellen": "Zwei Gauß'sche Hintergrundquellen: eine einzelne wäre trennbar, zwei nicht sicher (sie lassen sich beliebig drehen, ohne die Nicht-Gaußianität zu ändern). Die Neuronen werden weiter getrennt (0,92), "
-                         "die Trennung des Paares hängt vom Datensatz ab: Signal-zu-Interferenz zwischen 0 und 7 dB.",
+                         "die Trennung des Paares hängt vom Datensatz ab: Signal-zu-Interferenz zwischen etwa −1 und 8 dB (Zufalls-Seeds 1 bis 100).",
     "Zu wenige Elektroden": "Nur drei Elektroden für vier Neuronen: die Mischung ist nicht mehr umkehrbar. ICA findet nur drei Komponenten und die Korrelation fällt von 0,98 auf 0,68 (Spitzen-Trefferquote von 1,0 auf etwa 0,7) - "
                             "das ist der Fall der Sparse Component Analysis.",
     "Laufzeitverzögerung": "Das Signal erreicht ferne Elektroden später (bis 8 Abtastwerte je Einheitsabstand = 0,8 ms). Die Mischung ist nicht mehr instantan, die ICA-Annahme verletzt: Korrelation 0,76 statt 0,98, "

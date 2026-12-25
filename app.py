@@ -123,7 +123,7 @@ st.caption(
 with st.expander("So funktioniert die ICA", expanded=True):
     st.markdown(
         """
-**Das Modell.** Jede Elektrode misst eine gewichtete Summe der Quellen: $x(t) = A\\,s(t) + \\text{Rauschen}$. Gesucht ist die Entmischung $W$ mit $\\hat s = W x$ - ohne $A$ zu kennen.
+**Das Modell.** Jede Elektrode misst eine gewichtete Summe der Quellen: $x(t) = A\\,s(t) + \\text{Rauschen}$. Gesucht ist eine Entmischung, die aus den Elektrodensignalen die Schätzungen $\\hat s$ der Quellen gewinnt - ohne $A$ zu kennen.
 
 1. **Weißen (PCA).** Die Elektrodensignale werden zentriert und so gedreht und skaliert, dass sie **unkorreliert mit Varianz 1** sind. Danach ist die Mischung nur noch eine **Drehung** der unbekannten Quellen -
    aber *welche* Drehung, sagt die Korrelation nicht.
@@ -327,7 +327,7 @@ elif code == "not_converged":
     st.warning(f"⚠️ Die Fixpunkt-Iteration ist nach {vd['n_iter']} Iterationen nicht konvergiert - das Ergebnis ist unzuverlässig. Anderer Start oder andere Kontrastfunktion probieren.")
 elif code == "gauss_pair":
     st.warning(f"⚠️ Zwei Gauß'sche Hintergrundquellen: sie lassen sich beliebig drehen, ohne dass sich ihre Nicht-Gaußianität ändert - ICA kann sie nicht sicher trennen (SIR des Paars hier {vd['bg_sir']:.1f} dB, je nach Datensatz "
-               f"zwischen 0 und 7 dB; Abschnitt 🚧). Die Neuronen werden trotzdem getrennt (Korrelation {vd['ica']:.2f}).")
+               f"in den Standard-Einstellungen über die Zufalls-Seeds 1 bis 100 zwischen etwa −1 und 8 dB; Abschnitt 🚧). Die Neuronen werden trotzdem getrennt (Korrelation {vd['ica']:.2f}).")
 elif code == "delay":
     st.warning(f"⚠️ Die Laufzeitverzögerung verletzt die Annahme der instantanen Mischung: Korrelation {vd['ica']:.2f} statt {vd['ref_instant']:.2f} ohne Verzögerung (gleiche Daten), Spitzen-F1 {vd['f1']:.2f}. "
                "Eine Entmischung mit einer einzigen Matrix kann Verzögerungen nicht ausgleichen - das ist der Ansatzpunkt der Verzögerungsgraph-Methode im Spike-Sorting.")
@@ -467,7 +467,7 @@ with st.expander("📐 Mathematische Formulierung"):
     # erklaerseite:lesehilfe:start (erzeugt von tools/set_demo_explainer.py (Website-Repo) aus tools/content/explainers/ica-quellentrennung-erklaert.json, nicht von Hand ändern)
     st.markdown(
         r"""
-**Lesehilfe.** Gegeben sind die Signale $x$ der Elektroden, eine Mischung unbekannter, voneinander unabhängiger Quellen. Gesucht ist eine Entmischung $W$, die die Quellen $s$ zurückgibt, bis auf Reihenfolge, Vorzeichen und Skala.
+**Lesehilfe.** Gegeben sind die Signale $x$ der Elektroden, eine Mischung unbekannter, voneinander unabhängiger Quellen. Gesucht ist eine Entmischung, die die Quellen $s$ zurückgibt, bis auf Reihenfolge, Vorzeichen und Skala.
 
 | Symbol | Bedeutung |
 |---|---|
@@ -479,11 +479,11 @@ with st.expander("📐 Mathematische Formulierung"):
 | $\tilde X$, $C$ | zentrierte Signale und ihre Kovarianzmatrix |
 | $V$, $\Lambda$ | Eigenvektoren und Eigenwerte von $C$ |
 | $K$, $Z$ | Weißungsmatrix und die geweißten Daten (Kovarianz $I$) |
-| $W$, $\hat s$ | Entmischung bzw. geschätzte Quellen |
+| $W$, $\hat s$ | Drehung der geweißten Daten (die Entmischung insgesamt ist $WK$) bzw. geschätzte Quellen |
 | $G$, $g$ | Kontrastfunktion und ihre Ableitung, $g = G'$ |
 | $J$, $\nu$ | Maß für die Nicht-Gaußianität einer Projektion $y$ bzw. eine standardnormalverteilte Vergleichsgröße |
 | $E[\cdot]$ | Erwartungswert (Mittel über die Abtastwerte) |
-| $\rho$ | Korrelation zwischen einer Quelle und ihrer Schätzung (Grundlage von SIR und Amari-Index) |
+| $\rho$ | Korrelation zwischen einer Quelle und ihrer Schätzung (Grundlage des SIR) |
 
 [Schritt für Schritt erklärt, mit Herleitung und Literatur](https://sebastianhanisch.net/ica-quellentrennung-erklaert.html#fachleute)
         """
@@ -492,7 +492,7 @@ with st.expander("📐 Mathematische Formulierung"):
     st.markdown(
         r"""
 **Modell.** $x(t) = A\,s(t) + \varepsilon(t)$ mit $x \in \mathbb{R}^n$ (Elektroden), $s \in \mathbb{R}^k$ (Quellen, statistisch unabhängig, höchstens eine Gauß'sch), $A \in \mathbb{R}^{n \times k}$, $n \ge k$.
-Gesucht $W$ mit $\hat s = W x$. Identifizierbar nur bis auf Permutation und Skalierung (Comon, 1994).
+Gesucht eine Entmischungsmatrix $B$ mit $\hat s = B \tilde x$ ($\tilde x$: zentriertes Signal). Identifizierbar nur bis auf Permutation und Skalierung (Comon, 1994). FastICA zerlegt sie in $B = W K$: erst Weißen ($K$), dann Drehen ($W$).
 
 **Weißen (Whitening).** Mit $C = \tfrac1T \tilde X \tilde X^\top = V \Lambda V^\top$ ($\tilde X$ zentriert) ist $K = \Lambda_k^{-1/2} V_k^\top$ und $Z = K \tilde X$ hat die Kovarianz $I$. Danach ist $Z = R\,s$ mit orthogonalem $R$ - übrig
 bleibt die Suche nach der Drehung. (Weißen = Hauptkomponenten, skaliert - die einzige Verbindung zur Dimensionsreduktion-Linie.)
@@ -505,10 +505,10 @@ jeweils orthogonal zu den bisherigen. Die geschätzten Quellen sind $\hat s = W 
 
 **Kennzahlen.** Zuordnung Quelle - Komponente: exakt (Bitmasken-DP) über die Summe der $|\rho|$; Vorzeichen und Skala per Regression. SIR $= 10\log_{10}\frac{\rho^2}{1-\rho^2}$. **Amari-Index** von $P = W K A$:
 $\frac{1}{2d(d-1)}\Big[\sum_i \big(\tfrac{\sum_j |p_{ij}|}{\max_j |p_{ij}|} - 1\big) + \sum_j \big(\tfrac{\sum_i |p_{ij}|}{\max_i |p_{ij}|} - 1\big)\Big]$, $d = \max(k, \text{Zeilen})$.
-**Spitzen-F1**: Schwelle $\max(4\sigma_{\text{MAD}},\, 0.3 \times$ Median der (höchstens) 10 tiefsten Spitzen$)$ auf der zugeordneten, im Vorzeichen der Quelle ausgerichteten Spur; Treffer = innerhalb von ±4 Abtastwerten.
+**Spitzen-F1**: Schwelle $\max(4\sigma_{\text{MAD}},\, 0.3 \times$ Median der Tiefen (Beträge) der (höchstens) 10 tiefsten Spitzen$)$ auf der zugeordneten, im Vorzeichen der Quelle ausgerichteten Spur (gemeldet werden Ausschläge unterhalb des negativen Werts dieser Schwelle); Treffer = innerhalb von ±4 Abtastwerten.
 
-**Grenzen.** (1) *Gauß'sche Quellen*: die Verteilung ändert sich unter Drehungen nicht, $J$ ist konstant - zwei solche Quellen sind nicht sicher trennbar. (2) *Weniger Sensoren als Quellen*: $A$ ist nicht umkehrbar.
-(3) *Gefaltete Mischung*: $x(t) = \sum_\tau A_\tau s(t - \tau)$ - eine einzige Matrix $W$ genügt nicht. (4) *Rauschen* wird mit entmischt und verstärkt. (5) Die **Quellenzahl** wird als bekannt angenommen.
+**Grenzen.** (1) *Gauß'sche Quellen*: die gemeinsame Verteilung zweier geweißter Gauß'scher Quellen ändert sich unter Drehungen in ihrer Ebene nicht, $J$ ist dort für jede Richtung gleich - sie sind nicht sicher trennbar. (2) *Weniger Sensoren als Quellen*: $A$ ist nicht umkehrbar.
+(3) *Gefaltete Mischung*: $x(t) = \sum_\tau A_\tau s(t - \tau)$ - eine einzige Entmischungsmatrix genügt nicht. (4) *Rauschen* wird mit entmischt und verstärkt. (5) Die **Quellenzahl** wird als bekannt angenommen.
 (6) FastICA nutzt nur die Verteilung einzelner Zeitpunkte, nicht deren zeitliche Reihenfolge.
 
 Implementiert in `ica_algorithm.py` (Weißen, FastICA, Kontrastfunktionen), `ica_scenario.py` (Mehrelektroden-Generator), `ica_evaluation.py` (Zuordnung, Kennzahlen, Spitzenerkennung, Sweeps, Urteil).

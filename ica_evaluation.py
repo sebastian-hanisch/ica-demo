@@ -97,7 +97,7 @@ DETECT_DEPTH_FRACTION = 0.3        # ... mindestens aber 30 % der typischen Spit
 
 
 def detect_spikes(x):
-    """Negative Spitzen von x (Vorzeichen bereits wie beim Neuron): tiefste zuerst, Mindestabstand; Schwelle max(4 sigma_MAD, 0.3 x typische Tiefe); typische Tiefe = Median der (höchstens) 10 tiefsten Spitzen."""
+    """Negative Spitzen von x (Vorzeichen bereits wie beim Neuron): tiefste zuerst, Mindestabstand; Schwelle -max(4 sigma_MAD, 0.3 x typische Tiefe); typische Tiefe = Median der Tiefen (Beträge) der (höchstens) 10 tiefsten Spitzen."""
     sigma = np.median(np.abs(x - np.median(x))) / 0.6745
     threshold = -DETECT_SIGMA_FACTOR * sigma
     taken = np.zeros(len(x), bool)

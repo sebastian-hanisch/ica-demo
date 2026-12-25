@@ -38,7 +38,13 @@ def test_preset_stays_inside_its_bands(name):
 
 
 def test_gauss_pair_preset_is_worse_than_the_rhythm_preset_at_separating_the_pair():
-    """Beleg für die Preset-Hilfen: Rhythmus-Paar um 8 dB in jedem Datensatz; Gauß-Paar zwischen 0 und 7 dB (Mittel klar darunter)."""
+    """Beleg für die Preset-Hilfen: Rhythmus-Paar um 8 dB in jedem Datensatz; Gauß-Paar im Mittel klar darunter (die Spanne prüft der Test darunter)."""
     rhythm = [_measure({**C.PRESETS["Zwei Rhythmus-Quellen"], "seed": s})["bg_sir"] for s in (7, 100000, 100001, 100002)]
     gauss = [_measure({**C.PRESETS["Zwei Gauß-Quellen"], "seed": s})["bg_sir"] for s in (7, 100000, 100001, 100002)]
     assert all(7.0 < v < 9.0 for v in rhythm) and all(-3.0 < v < 8.5 for v in gauss) and sum(gauss) / 4 < sum(rhythm) / 4 - 2.0
+
+
+def test_gauss_pair_range_over_seeds_1_to_100_is_about_minus_1_to_8_db():
+    """Beleg für „zwischen etwa −1 und 8 dB (Zufalls-Seeds 1 bis 100)“ in Preset-Hilfe, Warnung und README (Werte hier: −1,06 und 7,69; Band weit, weil die Drehung des Gauß-Paars an kleinen Stichprobenzufälligkeiten hängt)."""
+    gauss = [_measure({**C.PRESETS["Zwei Gauß-Quellen"], "seed": s})["bg_sir"] for s in range(1, 101)]
+    assert -2.0 < min(gauss) < 0.0 and 7.0 < max(gauss) < 8.5
